@@ -22,7 +22,8 @@ O Print Calculator acrescenta um separador à barra de cima do OrcaSlicer. Sempr
 - **Importar ficheiro fatiado.** Abre um `.gcode.3mf` ou `.gcode` e vê o preço de todas as placas sem fatiar de novo.
 - **Spoolman (opcional).** Lê o preço por kg dos teus filamentos no Spoolman. Só leitura.
 - **Perfis de custo das impressoras** de um catálogo com 72 impressoras, todos editáveis.
-- **Regras de preço.** Preço mínimo, arredondamento e desconto de quantidade.
+- **Impressões por placa.** Diz quantas vezes imprimes a mesma placa: o preço por peça fica igual, o total, o tempo e o filamento multiplicam.
+- **Regras de preço.** Preço mínimo, arredondamento (por peça ou do total da placa) e desconto de quantidade.
 - **Qualquer moeda** (ISO 4217) e **24 línguas**. Tema claro e escuro como o OrcaSlicer.
 
 ## Imagens
