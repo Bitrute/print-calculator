@@ -17,7 +17,7 @@ O Print Calculator acrescenta um separador à barra de cima do OrcaSlicer. Sempr
 - **Canais de venda.** Junta a Etsy, a OLX, o Mercado Libre ou a tua loja online com a taxa (% e taxa fixa por venda). O plugin mostra o preço em cada canal para ficares com o mesmo lucro depois da taxa e do IVA.
 - **Portes de envio** por encomenda, somados ao orçamento.
 - **Extras por peça ou por placa.** Ímanes, parafusos, tinta, uma caixa…
-- **Orçamentos.** Copia o texto pronto a colar ou guarda o orçamento. Os guardados imprimem-se ou guardam-se em PDF com o nome da tua empresa e uma nota, e exportam-se para CSV (Excel).
+- **Orçamentos.** Copia o texto pronto a colar ou guarda o orçamento. Os guardados imprimem-se ou guardam-se em PDF com o teu logótipo, o nome da tua empresa e uma nota, deixam escolher se mostras o imposto, o tempo de impressão, o tipo de material e o peso do filamento, e exportam-se para CSV (Excel).
 - **Trabalhos.** Agrupa as placas em trabalhos (um por cliente ou projeto), cada um com margem, total e orçamento.
 - **Importar ficheiro fatiado.** Abre um `.gcode.3mf` ou `.gcode` e vê o preço de todas as placas sem fatiar de novo.
 - **Spoolman (opcional).** Lê o preço por kg dos teus filamentos no Spoolman. Só leitura.
