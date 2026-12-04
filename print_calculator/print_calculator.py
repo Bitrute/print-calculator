@@ -3,7 +3,7 @@
 # name = "Print Calculator"
 # description = "FDM selling price of every sliced plate: material per colour, prime tower, electricity, printer wear, failures, labour, margin and tax. Preço de venda FDM de cada placa fatiada."
 # author = "Print & Cut"
-# version = "2.11.2"
+# version = "2.11.3"
 # ///
 """Print Calculator para o OrcaSlicer (FDM), independente de outros programas.
 
@@ -13,11 +13,22 @@ eletricidade, mão de obra, perfis das impressoras e preços dos filamentos) fic
 (orca_plugins/config.json), por isso não se perdem quando o plugin é atualizado. Interface em português e inglês.
 A leitura e o cálculo não dependem do OrcaSlicer, para poderem ser testados fora dele.
 """
+import base64
 import hashlib
+import io
 import json
 import math
 import os
+import pathlib
 import re
+import time
+import urllib.parse
+import urllib.request
+import webbrowser
+import zipfile
+from html import escape as html_escape
+# Tudo importado aqui, ao carregar o plugin: importar um módulo mais tarde, já dentro do OrcaSlicer, faz o OrcaSlicer pedir
+# autorizações genéricas ("open") por cada ficheiro do Python que lê.
 
 try:
     import orca  # disponível só dentro do OrcaSlicer
@@ -25,7 +36,7 @@ except ImportError:  # testes fora do OrcaSlicer
     orca = None
 
 # ---------------------------------------------------------------- leitura do G-code
-VERSION = "2.11.2"  # igual ao "version" do cabeçalho
+VERSION = "2.11.3"  # igual ao "version" do cabeçalho
 # Ficheiro público com o número da última versão publicada ({"version": "x.y.z"}); só se lê o número, nada é enviado.
 UPDATE_URL = "https://raw.githubusercontent.com/Bitrute/print-calculator/refs/heads/main/version.json"
 _UNITS = {"d": 86400, "h": 3600, "m": 60, "s": 1}
@@ -266,8 +277,6 @@ MAX_IMPORT = 200 * 1024 * 1024
 
 def import_jobs(raw):
     """Placas de um ficheiro fatiado: .gcode.3mf (Metadata/plate_N.gcode, N a começar em 1) ou um .gcode. {placa: dados}."""
-    import io
-    import zipfile
     out = {}
     if raw[:2] == b"PK":
         with zipfile.ZipFile(io.BytesIO(raw)) as z:
@@ -606,6 +615,41 @@ def signature(job):
     return hashlib.sha1(raw.encode("utf-8")).hexdigest()[:16]
 
 
+def model_general(general, breakdown, runs=1):
+    """Definições para o preço de cada modelo de uma placa com modelos diferentes: o desconto de quantidade conta todas as
+    peças da placa; o arredondamento por peça fica nos modelos, os outros (placa, trabalho) ficam para o total."""
+    g = {**DEFAULT_GENERAL, **general}
+    parts = sum(x["count"] for x in breakdown or []) * runs
+    dq = _num(g.get("discount_qty"), "discount_qty")
+    g["discount_qty"] = 1 if dq > 0 and parts >= dq else 0
+    if g.get("round_on", "part") != "part":
+        g["rounding"] = "none"
+    return g
+
+
+def plate_price(unit, margin, qty, general, breakdown=None, runs=1):
+    """Preço da placa. Com modelos diferentes, o total é a soma dos modelos (cada um com o mínimo por peça, o desconto e, em
+    "arredondar o preço por peça", o seu arredondamento), como em "Preço por modelo"; em "arredondar o total da placa" essa
+    soma é arredondada uma vez."""
+    base = sale_price(unit, margin, qty, general)
+    if len(breakdown or []) > 1:
+        vat = _num(general.get("vat"), "vat", DEFAULT_GENERAL["vat"])
+        gm = model_general(general, breakdown, runs)
+        parts = [sale_price(x["unit"], margin, x["count"] * runs, gm) for x in breakdown]
+        total = sum(x["totalGross"] for x in parts)
+        adj = {a for x in parts for a in x["adj"]}
+        rounding = general.get("rounding", "none")
+        if general.get("round_on") == "plate" and rounding in ROUNDINGS and rounding != "none":
+            up = round_up(total, rounding)
+            if abs(up - total) > 1e-9:
+                total = up
+                adj.add("round")
+        gross = total / qty
+        base = {**base, "gross": gross, "net": gross / (1 + vat / 100), "profit": gross / (1 + vat / 100) - unit, "totalGross": total,
+                "adj": sorted(adj)}
+    return base
+
+
 def plate_runs(v):
     """Quantas vezes a placa é impressa (1 a 999)."""
     return int(_num(v, "runs", 1))
@@ -662,7 +706,7 @@ def quote(job, settings, extras=None, runs=1):
     runs = plate_runs(runs)
 
     def price(margin):  # todas as peças de todas as impressões: desconto de quantidade e totais
-        return sale_price(unit, margin, q * runs, {**DEFAULT_GENERAL, **g})
+        return plate_price(unit, margin, q * runs, {**DEFAULT_GENERAL, **g}, breakdown, runs)
 
     return {"copies": copies, "runs": runs, "seconds": job["seconds"], "tower": job.get("tower"), "labelled": job.get("objects", 0) > 0, "filaments": rows, "extras": extras, "item": item_name(job), "breakdown": breakdown,
             "costs": {k: v / q for k, v in costs.items() if v > 0}, "unit": unit, "chosen": price(g["margin"]), "margin": g["margin"],
@@ -788,7 +832,14 @@ function alertBox(d){chips('');$('#out').innerHTML='<div class="alert '+(d.level
 // mesma fórmula do Python (margem sobre o preço sem IVA), para a barra responder logo
 function roundUp(g,r){if(r==='99'){const up=Math.ceil(g)-0.01;return up<g-1e-9?up+1:up;}const st=Number(r);return st>0?Math.ceil(g/st-1e-9)*st:g;}
 const R=d=>Number((d||{}).runs)||1;  // vezes que a placa é impressa
-function priceAt(d,m){return salePrice(d.general,d.unit,d.copies*R(d),m);}
+// mesma conta de plate_price: com modelos diferentes e arredondamento por peça, a placa é a soma dos modelos
+// modelos de uma placa com modelos diferentes: desconto pelas peças todas da placa; arredondamento por peça só em "por peça"
+function modelG(d){const G=d.general,dq=Number(G.discount_qty)||0,all=(d.breakdown||[]).reduce((a,x)=>a+x.count,0)*R(d);
+ return {...G,discount_qty:dq>0&&all>=dq?1:0,rounding:(G.round_on||'part')==='part'?G.rounding:'none'};}
+function priceAt(d,m){const q=d.copies*R(d),p=salePrice(d.general,d.unit,q,m);if(!mixed(d))return p;
+ const G=d.general,parts=d.breakdown.map(x=>salePrice(modelG(d),x.unit,x.count*R(d),m)),adj=new Set(parts.flatMap(x=>x.adj));let total=parts.reduce((a,x)=>a+x.totalGross,0);
+ if(G.round_on==='plate'&&G.rounding&&G.rounding!=='none'){const up=roundUp(total,G.rounding);if(Math.abs(up-total)>1e-9){total=up;adj.add('round');}}
+ const gross=total/q,net=gross/(1+(Number(G.vat)||0)/100);return {...p,gross,net,profit:net-d.unit,totalGross:total,adj:[...adj]};}
 function salePrice(G,unit,q,m){const vat=Number(G.vat)||0,adj=[];let gross=unit/(1-m/100)*(1+vat/100);
  if(G.discount_pct>0&&G.discount_qty>0&&q>=G.discount_qty){gross*=1-G.discount_pct/100;adj.push('disc');}
  if(G.minimum>0&&gross<G.minimum){gross=G.minimum;adj.push('min');}
@@ -798,7 +849,7 @@ const modelName=(x,i)=>x.name||t('modelN',{n:i+1});
 const mixed=d=>!!(d.breakdown&&d.breakdown.length>1),partsOf=d=>mixed(d)?d.breakdown.reduce((a,x)=>a+x.count,0):d.copies;
 // "arredondar o total da placa": cada modelo fica sem arredondar e só o total da placa é arredondado (igual ao preço do topo)
 const plateRound=d=>mixed(d)&&d.general.round_on==='plate'&&d.general.rounding&&d.general.rounding!=='none';
-const rowG=d=>plateRound(d)?{...d.general,rounding:'none'}:d.general;
+const rowG=d=>modelG(d);
 function breakdownRows(d,m){const c=d.currency;let sum=0;
  const rows=(d.breakdown||[]).map((x,i)=>{const sp=salePrice(rowG(d),x.unit,x.count*R(d),m);sum+=sp.totalGross;
   return '<div class="bdr"><span class="n">'+esc(modelName(x,i))+' <span class="mut">×'+x.count*R(d)+'</span></span><span class="num mut">'+money(x.unit,c)+'</span><span class="num">'+money(sp.gross,c)+'</span><b class="num">'+money(sp.totalGross,c)+'</b></div>';}).join('');
@@ -818,7 +869,7 @@ function bindExtras(){document.querySelectorAll('[data-ex]').forEach(i=>i.onchan
 // preço num canal de venda: depois da taxa e do IVA fica o mesmo que na venda direta (channel_price no Python)
 function chPrice(gross,vat,ch){const v=(Number(vat)||0)/100,keep=Math.max(.05,1-Math.min(45,Math.max(0,Number(ch.pct)||0))/100-v/(1+v));return (gross/(1+v)+(Number(ch.fixed)||0))/keep;}
 const ship=d=>Number(((d||{}).general||{}).shipping)||0;
-const plateGross=(d,m)=>mixed(d)&&!plateRound(d)?d.breakdown.reduce((a,x)=>a+salePrice(d.general,x.unit,x.count*R(d),m).totalGross,0):priceAt(d,m).totalGross;
+const plateGross=(d,m)=>priceAt(d,m).totalGross;
 const types=fl=>fl.map(f=>f.type||f.name).filter((x,i,a)=>x&&a.indexOf(x)===i).join(', ');
 function channelsCard(d){return (d.channels||[]).length?'<div class="card"><div class="title">'+t('chT')+'</div><div id="ch"></div><p class="note">'+t('chP')+'</p></div>':'';}
 function channelRows(){const d=last,box=$('#ch');if(!box)return;const m=current().cur.m,base=plateGross(d,m),qty=(partsOf(d)||1)*R(d),c=d.currency;
@@ -1115,7 +1166,6 @@ def version_tuple(v):
 
 def check_update(url=UPDATE_URL, current=VERSION, timeout=2.0):
     """Número da versão publicada, se for mais nova do que esta; None sem internet, sem autorização ou se já está atualizado."""
-    import urllib.request
     try:
         with urllib.request.urlopen(url, timeout=timeout) as r:
             latest = str(json.loads(r.read(4096).decode("utf-8")).get("version") or "")
@@ -1160,7 +1210,7 @@ def report_info(result, orca_version=""):
 
 
 def issue_url(info, has_file):
-    from urllib.parse import quote as q
+    q = urllib.parse.quote
     body = ("**What went wrong?**\n\n\n**What did you expect?**\n\n\n"
             + ("**G-code:** drag the file Print-Calculator-report-*.zip (in your Downloads folder) here.\n\n" if has_file else "")
             + "---\n```\n" + info + "\n```\n")
@@ -1169,8 +1219,6 @@ def issue_url(info, has_file):
 
 def write_report(gcode, info, folder=None, stamp=None):
     """Junta o G-code e os dados técnicos num .zip e devolve o caminho."""
-    import time
-    import zipfile
     folder = folder or report_folder()
     path = os.path.join(folder, f"Print-Calculator-report-{stamp or time.strftime('%Y%m%d-%H%M%S')}.zip")
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
@@ -1192,7 +1240,7 @@ def _hours(seconds):
 
 def quote_html(q, general, lang="pt"):
     """Página do orçamento guardado, pronta a imprimir ou guardar em PDF no browser."""
-    from html import escape as e
+    e = html_escape
     c = q["currency"]
     money = lambda v: e(money_text(v, c, lang))  # noqa: E731
     rows = "".join(f"<tr><td>{e(x['name'])}</td><td class=n>{x['qty']:g}</td><td class=n>{money(x['unit'])}</td><td class=n>{money(x['total'])}</td></tr>"
@@ -1250,7 +1298,6 @@ def write_export(name, content, folder=None):
 
 def spoolman_filaments(url, timeout=4.0, opener=None):
     """Filamentos do Spoolman com preço por kg (preço da bobina a dividir pelo peso). Só se lê; nada é gravado no Spoolman."""
-    import urllib.request
     base = clean_url(url)
     if not base:
         raise ValueError("url")
@@ -1270,9 +1317,13 @@ def spoolman_filaments(url, timeout=4.0, opener=None):
 
 
 def open_link(url):
-    """Abre o link no browser do sistema; False se o OrcaSlicer não deixar (o separador mostra o link)."""
+    """Abre o link (ou o ficheiro file:) no programa do sistema; False se o OrcaSlicer não deixar (o separador mostra o caminho).
+    No Windows usa os.startfile, que o OrcaSlicer pergunta uma vez com o endereço; o webbrowser procura browsers e
+    faria várias perguntas sem endereço."""
     try:
-        import webbrowser
+        if hasattr(os, "startfile"):
+            os.startfile(url)  # noqa: S606 - só links do próprio plugin (GitHub, orçamentos nas Transferências)
+            return True
         return bool(webbrowser.open(url))
     except Exception:  # noqa: BLE001 - autorização recusada ou sem browser
         return False
@@ -1345,7 +1396,8 @@ def money_text(v, currency, lang="pt"):
 
 def price_at(result, margin):
     """Preço de um resultado com outra margem (a mesma conta de quote)."""
-    return sale_price(result["unit"], margin, result["copies"] * result.get("runs", 1), result["general"])
+    return plate_price(result["unit"], margin, result["copies"] * result.get("runs", 1), {**DEFAULT_GENERAL, **result["general"]},
+                       result.get("breakdown"), result.get("runs", 1))
 
 
 def price_notice(result, lang="pt"):
@@ -1405,7 +1457,6 @@ def find_session_gcodes(pid=None, temp=None, now=None):
     <temp>/orcaslicer_model/<Sun_Oct_25>/<hora>#<pid>#<n>/Metadata/.<pid>.<n>.gcode.
     O último número do nome é o da placa (0 = primeira); ver session_plates.
     Só abre as pastas de hoje e de ontem, para o OrcaSlicer perguntar o mínimo."""
-    import time
     pid = os.getpid() if pid is None else pid
     base = os.path.join(temp or os.environ.get("TEMP") or os.environ.get("TMP") or "", "orcaslicer_model")
     now = time.time() if now is None else now
@@ -1559,9 +1610,7 @@ class PlateBook:
             models = []
             if ready and len(r.get("breakdown") or []) > 1:  # modelos diferentes: cada um com a margem desta placa
                 for x in r["breakdown"]:
-                    row_general = {**DEFAULT_GENERAL, **r["general"]}
-                    if row_general.get("round_on") == "plate":  # só o total da placa é arredondado
-                        row_general["rounding"] = "none"
+                    row_general = model_general(r["general"], r["breakdown"], runs)  # o mesmo de plate_price
                     sp = sale_price(x["unit"], r["margin"] if margin is None else margin, x["count"] * runs, row_general)
                     models.append({"name": x["name"], "count": x["count"] * runs, "unit": x["unit"], "gross": sp["gross"], "total": sp["totalGross"]})
             elif ready:
@@ -1750,8 +1799,7 @@ if orca is not None:
                         out["path"] = write_export(f"{tr(lang, 'q_title')} {q['date'][:10]} {q['title']}.html", quote_html(q, s["general"], lang))
                     else:
                         out["path"] = write_export("Print-Calculator-quotes.csv", quotes_csv(s["quotes"], lang))
-                    import pathlib
-                    out["opened"] = open_link(pathlib.Path(out["path"]).as_uri())
+                    out["opened"] = open_link(out["path"] if hasattr(os, "startfile") else pathlib.Path(out["path"]).as_uri())
                 except Exception as err:  # noqa: BLE001 - autorização recusada, disco cheio...
                     out["error"] = str(err)
                 self._send(out)
@@ -1762,7 +1810,6 @@ if orca is not None:
                 except Exception as err:  # noqa: BLE001 - endereço errado, sem rede ou recusado pelo OrcaSlicer
                     self._send({"type": "spoolman", "items": [], "error": str(err) or type(err).__name__})
             elif kind == "import":  # ficheiro já fatiado (.gcode.3mf ou .gcode) escolhido no separador
-                import base64
                 try:
                     b64 = str(data.get("b64") or "")
                     if len(b64) > MAX_IMPORT * 4 // 3 + 4:
