@@ -23,7 +23,7 @@ Print Calculator adds a tab to OrcaSlicer's top bar. Every time you slice, it re
 - **Spoolman (optional).** Read the price per kg of your filaments from Spoolman. Read only.
 - **Printer cost profiles** from a catalogue of 72 printers, all editable.
 - **Prints per plate.** Set how many times you print the same plate: the price per part stays the same, the total, time and filament are multiplied.
-- **Pricing rules.** Minimum price, rounding (per part or of the plate total) and quantity discount.
+- **Pricing rules.** Minimum price, rounding (per part, of the plate total or of the job total) and quantity discount.
 - **Any currency** (ISO 4217) and **24 languages**. Light and dark theme follow OrcaSlicer.
 
 ## Screenshots

@@ -23,7 +23,7 @@ O Print Calculator acrescenta um separador à barra de cima do OrcaSlicer. Sempr
 - **Spoolman (opcional).** Lê o preço por kg dos teus filamentos no Spoolman. Só leitura.
 - **Perfis de custo das impressoras** de um catálogo com 72 impressoras, todos editáveis.
 - **Impressões por placa.** Diz quantas vezes imprimes a mesma placa: o preço por peça fica igual, o total, o tempo e o filamento multiplicam.
-- **Regras de preço.** Preço mínimo, arredondamento (por peça ou do total da placa) e desconto de quantidade.
+- **Regras de preço.** Preço mínimo, arredondamento (por peça, do total da placa ou do total do trabalho) e desconto de quantidade.
 - **Qualquer moeda** (ISO 4217) e **24 línguas**. Tema claro e escuro como o OrcaSlicer.
 
 ## Imagens
