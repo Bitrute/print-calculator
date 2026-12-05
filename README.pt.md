@@ -11,13 +11,14 @@ O Print Calculator acrescenta um separador à barra de cima do OrcaSlicer. Sempr
 ## O que faz
 
 - **Atualiza quando fatias.** Não há nada para exportar nem para escrever.
+- **Preço claro.** Lucro por peça e por hora de impressão, margem real e preço sem lucro. Cada linha de custo explica como é calculada, e os preços em falta aparecem com um botão Corrigir.
 - **Projetos com várias placas.** Cada placa fatiada guarda o seu preço e a sua margem. Usa **Fatiar tudo** no OrcaSlicer e todas aparecem, com o preço total e o teu custo total.
 - **Pronto para multicor.** Gramas e custo de cada filamento, com a sua cor. A torre de purga e as purgas já estão incluídas nos gramas.
 - **Preço por modelo.** Placas com modelos diferentes têm o preço de cada modelo, com as cópias iguais juntas.
 - **Canais de venda.** Junta a Etsy, a OLX, o Mercado Libre ou a tua loja online com a taxa (% e taxa fixa por venda). O plugin mostra o preço em cada canal para ficares com o mesmo lucro depois da taxa e do IVA.
 - **Portes de envio** por encomenda, somados ao orçamento.
 - **Extras por peça ou por placa.** Ímanes, parafusos, tinta, uma caixa…
-- **Orçamentos.** Copia o texto pronto a colar ou guarda o orçamento. Os guardados imprimem-se ou guardam-se em PDF com o nome da tua empresa e uma nota, e exportam-se para CSV (Excel).
+- **Orçamentos.** Copia o texto pronto a colar ou guarda o orçamento com o nome do cliente. Os guardados são numerados (0001, 0002…), imprimem-se ou guardam-se em PDF com o teu logótipo, dados da empresa, condições de pagamento, cor de destaque e data de validade, e exportam-se para CSV (Excel).
 - **Trabalhos.** Agrupa as placas em trabalhos (um por cliente ou projeto), cada um com margem, total e orçamento.
 - **Importar ficheiro fatiado.** Abre um `.gcode.3mf` ou `.gcode` e vê o preço de todas as placas sem fatiar de novo.
 - **Spoolman (opcional).** Lê o preço por kg dos teus filamentos no Spoolman. Só leitura.
@@ -40,7 +41,11 @@ O Print Calculator acrescenta um separador à barra de cima do OrcaSlicer. Sempr
 
 ![Orçamentos guardados](docs/images/5-saved-quotes.png)
 
-**Orçamento impresso**, com o nome da tua empresa e a tua nota.
+**Folha de orçamento.** Logótipo, dados da empresa, condições de pagamento, cor, validade e numeração, com pré-visualização ao vivo. Os ajustes guardam-se sozinhos.
+
+![Ajustes da folha de orçamento](docs/images/8-quote-sheet.png)
+
+**Orçamento impresso**, numerado, com o teu logótipo, o cliente e a data de validade.
 
 ![Orçamento impresso](docs/images/9-printed-quote.png)
 
@@ -48,9 +53,9 @@ O Print Calculator acrescenta um separador à barra de cima do OrcaSlicer. Sempr
 
 ![Todas as placas e trabalhos](docs/images/6-all-plates.png)
 
-**Definições.** Valores gerais, perfil de custos da impressora, preços dos filamentos (com Spoolman) e canais de venda.
+**Ajustes.** Secções para valores gerais, preço, custos, perfil de custos da impressora, preços dos filamentos (com Spoolman), canais de venda e folha de orçamento. As alterações guardam-se automaticamente.
 
-![Definições](docs/images/7-settings.png)
+![Ajustes](docs/images/7-settings.png)
 
 **Tema claro.** O separador segue as cores do OrcaSlicer.
 
@@ -79,7 +84,7 @@ Uma instalação local não se atualiza sozinha. O separador avisa quando há um
 
 1. Abre o separador **Print Calculator** e fatia uma placa. Na primeira vez, o OrcaSlicer pode perguntar se o plugin pode ler o G-code: escolhe **Sim**.
 2. Confirma uma vez a impressora e cada filamento (preço, consumo, vida útil…). Depois disso o preço aparece.
-3. Define o IVA, a margem, a eletricidade e a mão de obra nas definições, no fundo do separador.
+3. Define o IVA, a margem, a eletricidade e a mão de obra no separador **Ajustes**. As alterações guardam-se automaticamente.
 
 **Requisitos:** OrcaSlicer 2.5.0 ou mais recente, com os plugins ativos. Só FDM.
 

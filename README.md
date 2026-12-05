@@ -11,13 +11,14 @@ Print Calculator adds a tab to OrcaSlicer's top bar. Every time you slice, it re
 ## Features
 
 - **Updates when you slice.** Nothing to export, nothing to type.
+- **Clear price.** Profit per part and per print hour, real margin and break-even price. Every cost line explains how it is calculated, and missing prices show up with a Fix button.
 - **Multi-plate projects.** Each sliced plate keeps its own price and margin. Use **Slice all** in OrcaSlicer and every plate shows up, with the total price and your total cost.
 - **Multi-colour ready.** Grams and cost of each filament with its colour. The prime tower and purges are already in the grams.
 - **Price per model.** Plates with different models get the price of each model, with identical copies grouped.
 - **Sales channels.** Add Etsy, eBay, Mercado Libre or your online shop with their fee (% plus a fixed fee per sale). The plugin shows the price on each channel so you keep the same profit after the fee and the tax.
 - **Shipping** per order, added to the quote.
 - **Extras per part or per plate.** Magnets, screws, paint, a gift box…
-- **Quotes.** Copy a ready-to-paste text, or save the quote. Saved quotes print or save as PDF with your business name and a note, and export to CSV (Excel).
+- **Quotes.** Copy a ready-to-paste text, or save the quote with the customer's name. Saved quotes are numbered (0001, 0002…), print or save as PDF with your logo, business details, payment terms, accent colour and a "valid until" date, and export to CSV (Excel).
 - **Jobs.** Group plates into jobs (one per customer or project), each with its own margin, total and quote.
 - **Import a sliced file.** Open a `.gcode.3mf` or `.gcode` and price every plate in it without slicing again.
 - **Spoolman (optional).** Read the price per kg of your filaments from Spoolman. Read only.
@@ -40,7 +41,11 @@ Print Calculator adds a tab to OrcaSlicer's top bar. Every time you slice, it re
 
 ![Saved quotes](docs/images/5-saved-quotes.png)
 
-**Printed quote**, with your business name and note.
+**Quote sheet.** Logo, business details, payment terms, colour, validity and numbering, with a live preview. Settings save themselves.
+
+![Quote sheet settings](docs/images/8-quote-sheet.png)
+
+**Printed quote**, numbered, with your logo, the customer and the validity date.
 
 ![Printed quote](docs/images/9-printed-quote.png)
 
@@ -48,7 +53,7 @@ Print Calculator adds a tab to OrcaSlicer's top bar. Every time you slice, it re
 
 ![All plates and jobs](docs/images/6-all-plates.png)
 
-**Settings.** General values, the printer's cost profile, filament prices (with Spoolman) and sales channels.
+**Settings.** Sections for general values, price, costs, the printer's cost profile, filament prices (with Spoolman), sales channels and the quote sheet. Changes are saved automatically.
 
 ![Settings](docs/images/7-settings.png)
 
@@ -79,7 +84,7 @@ A local install does not update by itself. The tab tells you when a new version 
 
 1. Open the **Print Calculator** tab and slice a plate. The first time, OrcaSlicer may ask whether the plugin can read the G-code: choose **Yes**.
 2. Confirm your printer and each filament once (price, power, service life…). The price shows up after that.
-3. Set tax, margin, electricity and labour in the settings at the bottom of the tab.
+3. Set tax, margin, electricity and labour in the **Settings** tab. Changes are saved automatically.
 
 **Requirements:** OrcaSlicer 2.5.0 or later, with plugins enabled. FDM only.
 
