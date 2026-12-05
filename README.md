@@ -18,7 +18,7 @@ Print Calculator adds a tab to OrcaSlicer's top bar. Every time you slice, it re
 - **Sales channels.** Add Etsy, eBay, Mercado Libre or your online shop with their fee (% plus a fixed fee per sale). The plugin shows the price on each channel so you keep the same profit after the fee and the tax.
 - **Shipping** per order, added to the quote.
 - **Extras per part or per plate.** Magnets, screws, paint, a gift box…
-- **Quotes.** Copy a ready-to-paste text, or save the quote with the customer's name. Saved quotes are numbered (0001, 0002…), print or save as PDF with your logo, business details, payment terms, accent colour and a "valid until" date, and export to CSV (Excel).
+- **Quotes.** Copy a ready-to-paste text, or save the quote with the customer's name. Saved quotes are numbered (0001, 0002…), print or save as PDF with your logo, business details, payment terms, accent colour and a "valid until" date, and export to CSV (Excel). You choose whether quotes show the tax, print time, material type and filament weight.
 - **Jobs.** Group plates into jobs (one per customer or project), each with its own margin, total and quote.
 - **Import a sliced file.** Open a `.gcode.3mf` or `.gcode` and price every plate in it without slicing again.
 - **Spoolman (optional).** Read the price per kg of your filaments from Spoolman. Read only.
