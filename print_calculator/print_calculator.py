@@ -3,7 +3,7 @@
 # name = "Print Calculator"
 # description = "FDM selling price of every sliced plate: material per colour, prime tower, electricity, printer wear, failures, labour, margin and tax. Preço de venda FDM de cada placa fatiada."
 # author = "Print & Cut"
-# version = "2.14.0"
+# version = "2.15.0"
 # ///
 """Print Calculator para o OrcaSlicer (FDM), independente de outros programas.
 
@@ -37,7 +37,7 @@ except ImportError:  # testes fora do OrcaSlicer
     orca = None
 
 # ---------------------------------------------------------------- leitura do G-code
-VERSION = "2.14.0"  # igual ao "version" do cabeçalho
+VERSION = "2.15.0"  # igual ao "version" do cabeçalho
 # Ficheiro público com o número da última versão publicada ({"version": "x.y.z"}); só se lê o número, nada é enviado.
 UPDATE_URL = "https://raw.githubusercontent.com/Bitrute/print-calculator/refs/heads/main/version.json"
 _UNITS = {"d": 86400, "h": 3600, "m": 60, "s": 1}
@@ -763,23 +763,23 @@ def quote(job, settings, extras=None, runs=1, profile=""):
 PAGE_HTML = r"""<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
 :root{--bg:var(--orca-bg,#1b1d20);--fg:var(--orca-fg,#e8eaed);--mut:var(--orca-muted,#9aa0a6);--ac:var(--orca-accent,#009688);--acf:var(--orca-accent-fg,#fff);--bd:var(--orca-border,#3a3d42);
 --card:color-mix(in srgb,var(--fg) 4%,var(--bg));--soft:color-mix(in srgb,var(--fg) 8%,var(--bg));--tint:color-mix(in srgb,var(--ac) 14%,var(--bg));--line:color-mix(in srgb,var(--bd) 70%,transparent);
---c-material:var(--ac);--c-energy:#e6a23c;--c-machine:#4c8dff;--c-reserve:#9b72e8;--c-failure:#e5534b;--c-labor:#e86fa8;--c-pack:#7d8a96;--c-extras:#26c6da}
+--good:#2fbf71;--c-material:var(--ac);--c-energy:#e6a23c;--c-machine:#4c8dff;--c-reserve:#9b72e8;--c-failure:#e5534b;--c-labor:#e86fa8;--c-pack:#7d8a96;--c-extras:#26c6da}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--fg);font:13.5px/1.45 var(--orca-font,"Segoe UI",system-ui,sans-serif)}
 main{max-width:1040px;margin:0 auto;padding:18px 20px 28px}.mut{color:var(--mut)}.num{font-variant-numeric:tabular-nums}
-header{display:flex;align-items:center;gap:12px;margin-bottom:16px}.logo{width:34px;height:34px;border-radius:10px;background:var(--ac);display:grid;place-items:center;flex:none}
-.logo svg{width:20px;height:20px}header h1{font-size:16px;margin:0;font-weight:650;letter-spacing:.2px}header .sub{font-size:12px;color:var(--mut)}
+header{display:flex;align-items:center;gap:12px;margin-bottom:16px}.logo{width:38px;height:38px;flex:none;filter:drop-shadow(0 4px 10px color-mix(in srgb,var(--ac) 40%,transparent))}
+.logo svg{width:38px;height:38px;display:block}header h1{font-size:16px;margin:0;font-weight:650;letter-spacing:.2px}header .sub{font-size:12px;color:var(--mut)}
 .chips{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--soft);font-size:12px;white-space:nowrap}
 .chip .dot{width:7px;height:7px;border-radius:50%;background:var(--ac)}.chip.busy .dot{animation:pulse 1s infinite}@keyframes pulse{50%{opacity:.25}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}.stack{display:grid;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px}.stack{display:grid;gap:14px}
 .title{font-size:11.5px;font-weight:650;letter-spacing:.6px;text-transform:uppercase;color:var(--mut);margin:0 0 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}
-.price-card{background:linear-gradient(135deg,var(--tint),var(--card) 70%);border-color:color-mix(in srgb,var(--ac) 35%,var(--line));position:relative;overflow:hidden}
+.price-card{background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 22%,var(--bg)),var(--card) 60%);border-color:color-mix(in srgb,var(--ac) 35%,var(--line));position:relative;overflow:hidden}
 .price-card:after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(color-mix(in srgb,var(--ac) 22%,transparent),transparent 70%)}
-.big{font-size:44px;font-weight:750;letter-spacing:-1px;line-height:1.05;margin:2px 0 4px;color:var(--fg)}.big small{font-size:14px;font-weight:500;color:var(--mut);letter-spacing:0;margin-left:6px}
+.big{font-size:60px;font-weight:800;letter-spacing:-2px;line-height:1;margin:6px 0 6px;color:var(--fg)}.big small{font-size:14px;font-weight:500;color:var(--mut);letter-spacing:0;margin-left:6px}
 .facts{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px}.facts div{display:flex;flex-direction:column}.facts b{font-size:15px}.facts span{font-size:11.5px;color:var(--mut)}
 .seg{display:flex;gap:4px;padding:3px;background:color-mix(in srgb,var(--bg) 55%,transparent);border:1px solid var(--line);border-radius:10px;margin-top:16px;position:relative;z-index:1}
-.seg button{flex:1;border:0;background:transparent;color:var(--fg);padding:7px 4px;border-radius:7px;cursor:pointer;font:inherit;display:flex;flex-direction:column;align-items:center;gap:1px}
-.seg button span{font-size:11px;color:var(--mut)}.seg button b{font-size:13px}.seg button.on{background:var(--ac);color:var(--acf)}.seg button.on span{color:color-mix(in srgb,var(--acf) 80%,transparent)}
+.seg button{flex:1;border:0;background:transparent;color:var(--fg);padding:9px 4px;border-radius:9px;cursor:pointer;font:inherit;display:flex;flex-direction:column;align-items:center;gap:1px}
+.seg button span{font-size:11px;color:var(--mut)}.seg button b{font-size:15px}.seg button.on{background:var(--ac);color:var(--acf)}.seg button.on span{color:color-mix(in srgb,var(--acf) 80%,transparent)}
 .seg button:not(.on):hover{background:var(--soft)}
 .tag.warn{background:color-mix(in srgb,#e6a23c 18%,var(--bg));color:#e6a23c}.warnTxt{color:#e6a23c!important}.adj{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;position:relative;z-index:1}
 .bdr{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;padding:6px 0;align-items:center}.bdr+.bdr{border-top:1px solid var(--line)}.bdr.head{font-size:11.5px;padding-top:0}
@@ -802,16 +802,16 @@ label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--fg);font-siz
 .cur{display:grid;grid-template-columns:1fr 1.6fr;gap:6px}label.span2{grid-column:span 2}@media(max-width:760px){label.span2{grid-column:1/-1}}
 .scan{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:20px}.scan .mut{font-size:12px;max-width:420px}
 .plates{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}.ptabs{display:flex;gap:6px;flex-wrap:wrap;flex:1}
-.ptabs button{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:10px;padding:6px 10px;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:76px}
-.ptabs button span{font-size:11.5px;color:var(--mut)}.ptabs button b{font-size:13px}.ptabs button.on{border-color:var(--ac);background:var(--tint)}.ptabs button.on span{color:var(--fg);font-weight:600}
+.ptabs button{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:12px;padding:8px 14px;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:76px}
+.ptabs button span{font-size:11.5px;color:var(--mut)}.ptabs button b{font-size:15px}.ptabs button.on{border-color:var(--ac);background:var(--tint);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 18%,transparent)}.ptabs button.on span{color:var(--fg);font-weight:600}
 .ptotals{display:flex;gap:18px}.ptotal{display:flex;flex-direction:column;align-items:flex-end;font-size:11.5px;color:var(--mut)}.ptotal b{font-size:16px;color:var(--fg)}
 .custom{position:relative;z-index:1;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.crow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;font-weight:600}
 .crow .inp{width:104px}.crow .inp input{padding:6px 8px}.custom input[type=range]{width:100%;margin:10px 0 2px;accent-color:var(--ac);cursor:pointer}
 .ticks{position:relative;height:14px;margin:0 8px;font-size:10.5px;color:var(--mut)}.ticks span{position:absolute;transform:translateX(-50%)}.custom p{font-size:11.5px;margin:6px 0 0}
-.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}.kpi{background:var(--soft);border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center}
-.kpi svg{width:20px;height:20px;flex:none;color:var(--ac)}.kpi b{display:block;font-size:17px}.kpi span{font-size:11.5px;color:var(--mut)}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}.kpi{background:var(--soft);border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:center}
+.kpi svg{width:34px;height:34px;padding:7px;border-radius:10px;background:var(--tint);flex:none;color:var(--ac)}.kpi b{display:block;font-size:18px}.kpi span{font-size:11.5px;color:var(--mut)}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.bar{display:flex;height:12px;border-radius:999px;overflow:hidden;background:var(--soft);margin-bottom:14px}.bar i{display:block;height:100%}.bar i+i{box-shadow:-2px 0 0 var(--card)}
+.bar{display:flex;height:12px;border-radius:999px;overflow:hidden;background:var(--soft);margin-bottom:14px}.donut{display:flex;justify-content:center;margin:2px 0 12px}.donut svg{width:170px;height:170px}.donut .dv{font-size:6px;font-weight:800;fill:var(--fg)}.donut .dl{font-size:2.5px;fill:var(--mut)}.bar i{display:block;height:100%}.bar i+i{box-shadow:-2px 0 0 var(--card)}
 .legend{display:grid;gap:7px}.legend .r{display:grid;grid-template-columns:10px 1fr auto 48px;gap:10px;align-items:center}.legend .k{width:10px;height:10px;border-radius:3px}.legend .p{color:var(--mut);text-align:right;font-size:12px}
 .total{display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:12px;padding-top:10px;font-weight:650}
 .fil{display:grid;grid-template-columns:30px 1fr auto;gap:12px;align-items:center;padding:9px 0}.fil+.fil{border-top:1px solid var(--line)}
@@ -837,11 +837,11 @@ button.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--b
 .sk{border-radius:8px;background:linear-gradient(90deg,var(--soft),color-mix(in srgb,var(--fg) 14%,var(--bg)),var(--soft));background-size:200% 100%;animation:sh 1.2s infinite}@keyframes sh{to{background-position:-200% 0}}
 .alert{display:flex;gap:12px;align-items:flex-start;border-radius:12px;padding:14px 16px;background:color-mix(in srgb,#e6a23c 13%,var(--bg));border:1px solid color-mix(in srgb,#e6a23c 40%,transparent)}
 .alert.err{background:color-mix(in srgb,#e5534b 13%,var(--bg));border-color:color-mix(in srgb,#e5534b 40%,transparent)}.alert svg{width:20px;height:20px;flex:none;color:#e6a23c}.alert.err svg{color:#e5534b}
-.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:-6px 0 14px}.tabs button{border:0;background:none;color:var(--mut);font:inherit;font-weight:600;padding:8px 12px;cursor:pointer;border-bottom:2px solid transparent;display:flex;gap:6px;align-items:center;margin-bottom:-1px}
-.tabs button.on{color:var(--fg);border-bottom-color:var(--ac)}.tabs button svg{width:15px;height:15px}.tabs button:hover{color:var(--fg)}
+.tabs{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:var(--soft);margin:-4px 0 16px}.tabs button{border:0;background:none;color:var(--mut);font:inherit;font-weight:600;padding:7px 14px;cursor:pointer;border-radius:9px;display:flex;gap:6px;align-items:center}
+.tabs button.on{color:var(--acf);background:var(--ac)}.tabs button svg{width:15px;height:15px}.tabs button:not(.on):hover{color:var(--fg)}
 .chip.warn{background:color-mix(in srgb,#e6a23c 18%,var(--bg));color:#e6a23c}button.chip{cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--fg);font:inherit;font-size:12px}button.chip:hover{border-color:var(--ac)}.chip svg{width:13px;height:13px}
-.pk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px;position:relative;z-index:1}.pk div{background:color-mix(in srgb,var(--bg) 45%,transparent);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
-.pk b{display:block;font-size:15px}.pk span{font-size:11px;color:var(--mut)}.pk small{display:block;font-size:10.5px;color:var(--mut);margin-top:2px}.from{font-size:12px;color:var(--mut);position:relative;z-index:1}
+.pk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px;position:relative;z-index:1}.pk div{background:color-mix(in srgb,var(--bg) 45%,transparent);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.pk div:first-child b{color:var(--good)}
+.pk b{display:block;font-size:18px}.pk span{font-size:11px;color:var(--mut)}.pk small{display:block;font-size:10.5px;color:var(--mut);margin-top:2px}.from{font-size:12px;color:var(--mut);position:relative;z-index:1}
 .crow2{display:grid;grid-template-columns:30px minmax(0,1fr) auto 40px 16px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.crows .crow2:first-child{border-top:0}
 .crow2 .ci{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--soft)}.crow2 .ci svg{width:16px;height:16px}.crow2 .nm{font-weight:600;font-size:13px}
 .crow2 .dt{font-size:11.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.crow2 .p{color:var(--mut);font-size:12px;text-align:right}
@@ -859,7 +859,7 @@ button.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--b
 .inp input[type=color]{width:44px;height:30px;padding:2px;border:0;background:transparent;flex:none}.qrow .nmb{font-size:11.5px;color:var(--mut)}
 @media(max-width:760px){.hero,.cols{grid-template-columns:1fr}.form{grid-template-columns:1fr 1fr}.big{font-size:36px}.cfgpage,.sheet{grid-template-columns:1fr}.side{position:static;grid-auto-flow:column;overflow:auto}.pk{grid-template-columns:1fr 1fr}}
 </style></head><body><main>
-<header><div class="logo"><svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 2.5h6v6l-8 8.5-6.5-6.5z"/><circle cx="13.6" cy="5.4" r="1.1"/><path d="M10.9 9.2c-.6-.6-1.9-.5-2.3.2-.4.8.3 1.3 1.1 1.5.9.2 1.5.8 1.1 1.6-.4.8-1.8.8-2.4.1M9.6 8.2l.5.5M10.4 13.2l.5.5"/></svg></div>
+<header><div class="logo"><svg viewBox="0 0 1024 1024"><defs><linearGradient id="pcLg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2ee6c9"/><stop offset=".5" stop-color="#0aa896"/><stop offset="1" stop-color="#05514a"/></linearGradient><linearGradient id="pcLc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd76a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs><rect x="32" y="32" width="960" height="960" rx="230" fill="url(#pcLg)"/><path d="M300 210h424a40 40 0 0 1 40 40v70H260v-70a40 40 0 0 1 40-40z" fill="#fff"/><rect x="330" y="320" width="364" height="120" fill="#e6fffb"/><path d="M400 440h224l-70 130h-84z" fill="#fff"/><rect x="470" y="570" width="84" height="40" rx="10" fill="#fff"/><g fill="#f0fffc"><rect x="250" y="700" width="200" height="34" rx="17"/><rect x="230" y="752" width="240" height="34" rx="17"/><rect x="210" y="804" width="280" height="34" rx="17"/></g><circle cx="700" cy="760" r="160" fill="url(#pcLc)" stroke="#fff" stroke-width="36"/><path d="M742 700c-30-30-102-22-102 24 0 54 122 30 122 84 0 48-76 56-112 22M700 646v30M700 852v30" fill="none" stroke="#7a4b00" stroke-width="38" stroke-linecap="round"/></svg></div>
 <div><h1>Print Calculator</h1><div class="sub" id="sub"></div></div><div class="chips" id="chips"></div></header>
 <nav class="tabs" id="tabs"></nav><div id="upd"></div><div id="vcalc"><div id="plates"></div><div id="out"></div></div><div id="quotes" hidden></div><div id="cfg" hidden></div><input type="file" id="impF" accept=".3mf,.gcode,.gco" hidden><div class="foot"><button class="btn ghost" id="rep"></button><div id="repMsg" class="note"></div></div></main>
 <script>
@@ -1008,6 +1008,10 @@ function priceInfo(d,cur){const p=cur.p,c=d.currency,G=d.general,vat=Number(G.va
  const profit=p.profit*q,hours=(d.seconds||0)*R(d)/3600,margin=p.net>0?p.profit/p.net*100:0,breakEven=d.unit*q*(1+vat/100)/parts;
  return from+'<div class="pk"><div><b class="num">'+money(profit/parts,c)+'</b><span>'+t('kProfit')+'</span>'+(hours>0?'<small>'+esc(t('kHour',{v:money(profit/hours,c)}))+'</small>':'')+'</div>'
  +'<div><b class="num">'+num(Math.round(margin*10)/10)+'%</b><span>'+t('kMargin')+'</span></div><div><b class="num">'+money(breakEven,c)+'</b><span>'+t('kBreak')+'</span><small>'+t('kBreakP')+'</small></div></div>';}
+// anel dos custos: cada fatia com a cor do custo, o total ao centro
+function donut(costs,sum,val,lbl){let o=0;const C=2*Math.PI*15.9;return '<div class="donut"><svg viewBox="0 0 42 42"><g transform="rotate(-90 21 21)" fill="none" stroke-width="5.5"><circle cx="21" cy="21" r="15.9" stroke="var(--soft)"/>'
+ +costs.filter(([,v])=>v>0).map(([k,v])=>{const l=v/sum*C,s='<circle cx="21" cy="21" r="15.9" stroke="var(--c-'+k+',var(--mut))" stroke-dasharray="'+l.toFixed(3)+' '+(C-l).toFixed(3)+'" stroke-dashoffset="'+(-o).toFixed(3)+'"><title>'+esc(t('c_'+k))+'</title></circle>';o+=l;return s;}).join('')
+ +'</g><text x="21" y="22" text-anchor="middle" class="dv num">'+esc(val)+'</text><text x="21" y="27" text-anchor="middle" class="dl">'+esc(lbl)+'</text></svg></div>';}
 function heroInner(){
  const d=last,c=d.currency,{opts,cur}=current(),p=cur.p;
  return '<div class="title" style="margin:0">'+t(mixed(d)?'priceSetT':'priceT')+(cur.mine?'<span class="tag ac">'+t('mine')+'</span>':'<span class="tag">'+t('sim')+'</span>')+'</div>'
@@ -1058,7 +1062,7 @@ function jobSection(j,rows,c,open){
  +'<div class="facts"><div><b class="num">'+num(grams)+' g</b><span>'+t('fils')+'</span></div><div><b class="num">'+dur(secs)+'</b><span>'+t('jobTime')+'</span></div>'+(ship(last)>0?'<div><b class="num">'+money(price+ship(last),c)+'</b><span>'+esc(t('withShip',{s:money(ship(last),c)}))+'</span></div>':'')+'</div></div>'
  +'<div class="cols"><div class="card"><div class="title">'+t('fils')+'<span class="tag">'+fl.length+' '+t(fl.length===1?'color1':'colorN')+'</span></div>'
  +fl.map(f=>'<div class="fil"><div class="sw" style="background:'+esc(f.color||'#888')+'"></div><div style="min-width:0"><div class="n">'+esc(f.name)+'</div><div class="m">'+(f.type?'<span class="tag">'+esc(f.type)+'</span>':'')+'</div><div class="meter"><i style="width:'+(f.grams/maxg*100)+'%;background:'+esc(f.color||'var(--ac)')+'"></i></div></div><div class="g"><b class="num">'+num(f.grams)+' g</b><span class="num">'+money(f.cost,c)+'</span></div></div>').join('')+'</div>'
- +'<div class="card"><div class="title">'+t('allCost')+'<span class="num" style="text-transform:none;letter-spacing:0;color:var(--fg)">'+money(cost,c)+'</span></div><div class="bar">'+ce.map(([k,v])=>'<i title="'+esc(t('c_'+k))+'" style="width:'+(v/csum*100)+'%;background:var(--c-'+k+',var(--mut))"></i>').join('')+'</div>'
+ +'<div class="card"><div class="title">'+t('allCost')+'<span class="num" style="text-transform:none;letter-spacing:0;color:var(--fg)">'+money(cost,c)+'</span></div>'+donut(ce,csum,money(cost,c),t('allCost'))
  +'<div class="legend">'+ce.map(([k,v])=>'<div class="r"><span class="k" style="background:var(--c-'+k+',var(--mut))"></span><span>'+t('c_'+k)+'</span><span class="num">'+money(v,c)+'</span><span class="p num">'+Math.round(v/csum*100)+'%</span></div>').join('')+'</div></div></div>'
  +(mrows.length>1?'<details class="card" data-jd="'+j+'"'+(open?' open':'')+'><summary>'+t('byModelT')+'<span class="tag">'+mrows.reduce((a,x)=>a+x.count,0)+'</span>'+ic('chev','chev')+'</summary><div class="dbody"><div class="bdr head mut"><span></span><span>'+t('mdlCost')+'</span><span>'+t('mdlPrice')+'</span><span>'+t('q_total')+'</span></div>'
  +mrows.map((x,i)=>'<div class="bdr"><span class="n">'+esc(modelName(x,i))+' <span class="mut">×'+x.count+' · '+esc(t('plateN',{n:x.plate+1}))+'</span></span><span class="num mut">'+money(x.unit,c)+'</span><span class="num">'+money(x.gross,c)+'</span><b class="num">'+money(x.total,c)+'</b></div>').join('')
@@ -1161,7 +1165,7 @@ function render(){
  +d.filaments.map(f=>'<div class="fil"><div class="sw" style="background:'+esc(f.color||'#888')+'"></div><div style="min-width:0"><div class="n">'+esc(f.name)+'</div><div class="m">'+(f.type?'<span class="tag">'+esc(f.type)+'</span>':'')+'<span>'+money(f.price,c)+t('perKg')+'</span><span>· '+esc(srcText(f.source))+'</span>'+(warnRef(d,f.source)?refTag():'')+'</div><div class="meter"><i style="width:'+(f.grams/max*100)+'%;background:'+esc(f.color||'var(--ac)')+'"></i></div></div><div class="g"><b class="num">'+num(f.grams)+' g</b><span class="num">'+money(f.price*f.grams/1000,c)+'</span></div></div>').join('')
  +(d.tower!=null?'<div class="tower">'+ic('tower')+'<span>'+t('tower')+'</span><b class="num">'+num(d.tower)+' g</b></div>':'')
  +'</div>'
- +'<div class="card"><div class="title">'+t(mixed(d)?'costSetT':'costT')+'<span class="num" style="text-transform:none;letter-spacing:0;color:var(--fg)">'+money(d.unit,c)+'</span></div><div class="bar">'+costs.map(([k,v])=>'<i title="'+esc(t('c_'+k))+'" style="width:'+(v/sum*100)+'%;background:var(--c-'+k+',var(--mut))"></i>').join('')+'</div>'
+ +'<div class="card"><div class="title">'+t(mixed(d)?'costSetT':'costT')+'<span class="num" style="text-transform:none;letter-spacing:0;color:var(--fg)">'+money(d.unit,c)+'</span></div>'+donut(costs,sum,money(d.unit,c),t(mixed(d)?'unitSet':'unit'))
  +'<div class="crows">'+costs.map(([k,v])=>'<div class="crow2"><span class="ci" style="color:var(--c-'+k+',var(--mut))">'+ic(CI[k]||'coin')+'</span><div style="min-width:0"><div class="nm">'+t('c_'+k)+'</div><div class="dt">'+esc(costDetail(k,d))+'</div></div><span class="num">'+money(v,c)+'</span><span class="p num">'+Math.round(v/sum*100)+'%</span><span class="tip" title="'+esc(t('tip_'+k))+'">i</span></div>').join('')+'</div>'
  +'<div class="total"><span>'+t('profitT')+'</span><span class="num" id="pf" style="color:var(--ac)"></span></div></div></div>'+breakdownCard(d)+channelsCard(d)+extrasCard(d)+quoteCard(d)+'</div>';
  $('#mr').oninput=e=>pick(+e.target.value,'range');
@@ -1301,7 +1305,7 @@ p{color:var(--orca-muted);font-size:12px;line-height:1.4}h3{margin:0 0 6px}.cur{
 })();
 </script>"""
 
-ICON_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 1024 1024"><defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14c4ad"/><stop offset=".55" stop-color="#009688"/><stop offset="1" stop-color="#005b52"/></linearGradient></defs><rect x="32" y="32" width="960" height="960" rx="220" fill="url(#b)"/><g transform="rotate(-32 512 512)"><path fill="#fff" d="M156 512 L290 340 Q306 320 332 320 L812 320 Q872 320 872 380 L872 644 Q872 704 812 704 L332 704 Q306 704 290 684 Z"/><circle cx="330" cy="512" r="50" fill="#009688"/></g><g fill="#00897b"><rect x="430" y="560" width="290" height="58" rx="29"/><rect x="458" y="478" width="234" height="58" rx="29"/><rect x="490" y="396" width="170" height="58" rx="29"/></g><circle cx="760" cy="760" r="170" fill="#ffb627" stroke="#fff" stroke-width="40"/><path d="M800 700 C770 668 700 676 700 724 C700 776 820 752 820 806 C820 852 748 860 712 826 M760 640 V672 M760 852 V884" fill="none" stroke="#7a4b00" stroke-width="40" stroke-linecap="round"/></svg>'  # versão pequena do ícone do Orca Cloud (sem filtros nem texto, que o OrcaSlicer não desenha)
+ICON_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 1024 1024"><defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2ee6c9"/><stop offset=".5" stop-color="#0aa896"/><stop offset="1" stop-color="#05514a"/></linearGradient><linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd76a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs><rect x="32" y="32" width="960" height="960" rx="230" fill="url(#b)"/><path d="M300 210h424a40 40 0 0 1 40 40v70H260v-70a40 40 0 0 1 40-40z" fill="#fff"/><rect x="330" y="320" width="364" height="120" fill="#e6fffb"/><path d="M400 440h224l-70 130h-84z" fill="#fff"/><rect x="470" y="570" width="84" height="40" rx="10" fill="#fff"/><g fill="#f0fffc"><rect x="250" y="700" width="200" height="34" rx="17"/><rect x="230" y="752" width="240" height="34" rx="17"/><rect x="210" y="804" width="280" height="34" rx="17"/></g><circle cx="700" cy="760" r="160" fill="url(#c)" stroke="#fff" stroke-width="36"/><path d="M742 700c-30-30-102-22-102 24 0 54 122 30 122 84 0 48-76 56-112 22M700 646v30M700 852v30" fill="none" stroke="#7a4b00" stroke-width="38" stroke-linecap="round"/></svg>'  # versão pequena do ícone do Orca Cloud (sem filtros nem texto, que o OrcaSlicer não desenha)
 
 
 def icon_path():
