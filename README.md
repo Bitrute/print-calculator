@@ -23,6 +23,7 @@ Print Calculator adds a tab to OrcaSlicer's top bar. Every time you slice, it re
 - **Import a sliced file.** Open a `.gcode.3mf` or `.gcode` and price every plate in it without slicing again.
 - **Spoolman (optional).** Read the price per kg of your filaments from Spoolman. Read only.
 - **Printer cost profiles** from a catalogue of 72 printers, all editable.
+- **Cost profiles.** Save sets of margin, tax, failure rate, electricity, labour, setup, finishing and packaging (for example "Family" or "Shop") and pick one for each plate.
 - **Prints per plate.** Set how many times you print the same plate: the price per part stays the same, the total, time and filament are multiplied.
 - **Pricing rules.** Minimum price, rounding (per part, of the plate total or of the job total) and quantity discount.
 - **Any currency** (ISO 4217) and **24 languages**. Light and dark theme follow OrcaSlicer.
@@ -53,7 +54,7 @@ Print Calculator adds a tab to OrcaSlicer's top bar. Every time you slice, it re
 
 ![All plates and jobs](docs/images/6-all-plates.png)
 
-**Settings.** Sections for general values, price, costs, the printer's cost profile, filament prices (with Spoolman), sales channels and the quote sheet. Changes are saved automatically.
+**Settings.** Sections for general values, price, costs, the printer's cost profile, cost profiles, filament prices (with Spoolman), sales channels and the quote sheet. Changes are saved automatically.
 
 ![Settings](docs/images/7-settings.png)
 
