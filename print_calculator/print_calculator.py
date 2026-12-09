@@ -3,7 +3,7 @@
 # name = "Print Calculator"
 # description = "FDM selling price of every sliced plate: material per colour, prime tower, electricity, printer wear, failures, labour, margin and tax. Preço de venda FDM de cada placa fatiada."
 # author = "Print & Cut"
-# version = "2.15.0"
+# version = "2.15.1"
 # ///
 """Print Calculator para o OrcaSlicer (FDM), independente de outros programas.
 
@@ -37,7 +37,7 @@ except ImportError:  # testes fora do OrcaSlicer
     orca = None
 
 # ---------------------------------------------------------------- leitura do G-code
-VERSION = "2.15.0"  # igual ao "version" do cabeçalho
+VERSION = "2.15.1"  # igual ao "version" do cabeçalho
 # Ficheiro público com o número da última versão publicada ({"version": "x.y.z"}); só se lê o número, nada é enviado.
 UPDATE_URL = "https://raw.githubusercontent.com/Bitrute/print-calculator/refs/heads/main/version.json"
 _UNITS = {"d": 86400, "h": 3600, "m": 60, "s": 1}
@@ -735,9 +735,12 @@ def quote(job, settings, extras=None, runs=1, profile=""):
         everything = sum(tool_total.values()) or 1
         mat_tool = {r["tool"]: r["price"] * r["grams"] / 1000 * g["efficiency"] for r in rows}
         timed = costs["energy"] + costs["machine"] + costs["reserve"]
+        # filamento que o G-code não liga a nenhuma peça (número de ferramenta diferente da lista, ex.: Bambu com vários bicos):
+        # reparte-se pela parte do filamento total, para a soma dos modelos dar sempre o custo da placa
+        loose = sum(v for t, v in mat_tool.items() if tool_total.get(t, 0) <= 0)
         for x in parts:
             share = sum(x["tools"].values()) / everything
-            mat = sum(mat_tool.get(t, 0.0) * mm / tool_total[t] for t, mm in x["tools"].items() if tool_total.get(t, 0) > 0)
+            mat = sum(mat_tool.get(t, 0.0) * mm / tool_total[t] for t, mm in x["tools"].items() if tool_total.get(t, 0) > 0) + loose * share
             tot = mat + timed * share
             if g["failure"] > 0:
                 tot *= 1 / (1 - g["failure"] / 100)
