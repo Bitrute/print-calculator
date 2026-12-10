@@ -3,7 +3,7 @@
 # name = "Print Calculator"
 # description = "FDM selling price of every sliced plate: material per colour, prime tower, electricity, printer wear, failures, labour, margin and tax. Preço de venda FDM de cada placa fatiada."
 # author = "Print & Cut"
-# version = "2.15.1"
+# version = "2.15.2"
 # ///
 """Print Calculator para o OrcaSlicer (FDM), independente de outros programas.
 
@@ -37,7 +37,7 @@ except ImportError:  # testes fora do OrcaSlicer
     orca = None
 
 # ---------------------------------------------------------------- leitura do G-code
-VERSION = "2.15.1"  # igual ao "version" do cabeçalho
+VERSION = "2.15.2"  # igual ao "version" do cabeçalho
 # Ficheiro público com o número da última versão publicada ({"version": "x.y.z"}); só se lê o número, nada é enviado.
 UPDATE_URL = "https://raw.githubusercontent.com/Bitrute/print-calculator/refs/heads/main/version.json"
 _UNITS = {"d": 86400, "h": 3600, "m": 60, "s": 1}
@@ -594,6 +594,8 @@ def filament_price(settings, f):
 
 # ---------------------------------------------------------------- cálculo FDM (igual à calculadora do Print & Cut, modo avançado)
 def round_up(gross, rounding):
+    # ao cêntimo primeiro: 11,5002 € aparece como 11,50 € e não pode subir para 12,00 €
+    gross = math.floor(gross * 100 + 0.5) / 100
     if rounding == "99":
         up = math.ceil(gross) - 0.01
         return up + 1 if up < gross - 1e-9 else up
@@ -909,7 +911,7 @@ function pickImport(){const f=$('#impF');f.value='';f.onchange=()=>{const file=f
 function loading(){chips('<span class="chip busy"><span class="dot"></span>'+t('reading')+'</span>');$('#out').innerHTML='<div class="hero"><div class="card"><div class="sk" style="height:14px;width:40%"></div><div class="sk" style="height:46px;width:65%;margin:12px 0"></div><div class="sk" style="height:38px"></div></div><div class="kpis">'+'<div class="kpi sk" style="height:64px"></div>'.repeat(4)+'</div></div>';}
 function alertBox(d){chips('');$('#out').innerHTML='<div class="alert '+(d.level==='err'?'err':'')+'">'+ic('warn')+'<div><b>'+t(d.level==='err'?'failT':'warnT')+'</b><div class="mut">'+esc(d.text)+'</div></div></div>';}
 // mesma fórmula do Python (margem sobre o preço sem IVA), para a barra responder logo
-function roundUp(g,r){if(r==='99'){const up=Math.ceil(g)-0.01;return up<g-1e-9?up+1:up;}const st=Number(r);return st>0?Math.ceil(g/st-1e-9)*st:g;}
+function roundUp(g,r){g=Math.round(g*100)/100;if(r==='99'){const up=Math.ceil(g)-0.01;return up<g-1e-9?up+1:up;}const st=Number(r);return st>0?Math.ceil(g/st-1e-9)*st:g;}
 const R=d=>Number((d||{}).runs)||1;  // vezes que a placa é impressa
 // mesma conta de plate_price: com modelos diferentes e arredondamento por peça, a placa é a soma dos modelos
 // modelos de uma placa com modelos diferentes: desconto pelas peças todas da placa; arredondamento por peça só em "por peça"
