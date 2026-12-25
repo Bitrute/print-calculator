@@ -3,7 +3,7 @@
 # name = "Print Calculator"
 # description = "FDM selling price of every sliced plate: material per colour, prime tower, electricity, printer wear, failures, labour, margin and tax. Preço de venda FDM de cada placa fatiada."
 # author = "Print & Cut"
-# version = "2.17.0"
+# version = "2.18.0"
 # ///
 """Print Calculator para o OrcaSlicer (FDM), independente de outros programas.
 
@@ -37,7 +37,7 @@ except ImportError:  # testes fora do OrcaSlicer
     orca = None
 
 # ---------------------------------------------------------------- leitura do G-code
-VERSION = "2.17.0"  # igual ao "version" do cabeçalho
+VERSION = "2.18.0"  # igual ao "version" do cabeçalho
 # Ficheiro público com o número da última versão publicada ({"version": "x.y.z"}); só se lê o número, nada é enviado.
 UPDATE_URL = "https://raw.githubusercontent.com/Bitrute/print-calculator/refs/heads/main/version.json"
 _UNITS = {"d": 86400, "h": 3600, "m": 60, "s": 1}
@@ -813,7 +813,7 @@ header{display:flex;align-items:center;gap:12px;margin-bottom:16px}.logo{width:3
 .seg button span{font-size:11px;color:var(--mut)}.seg button b{font-size:15px}.seg button.on{background:var(--ac);color:var(--acf)}.seg button.on span{color:color-mix(in srgb,var(--acf) 80%,transparent)}
 .seg button:not(.on):hover{background:var(--soft)}
 .tag.warn{background:color-mix(in srgb,#e6a23c 18%,var(--bg));color:#e6a23c}.warnTxt{color:#e6a23c!important}.adj{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;position:relative;z-index:1}
-.bdr{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;padding:6px 0;align-items:center}.bdr+.bdr{border-top:1px solid var(--line)}.bdr.head{font-size:11.5px;padding-top:0}
+.bdr{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;padding:6px 0;align-items:center}.bdr+.bdr{border-top:1px solid var(--line)}.bdr.head{font-size:11.5px;padding-top:0}.bdr.sel{background:color-mix(in srgb,var(--ac) 14%,transparent);border-radius:6px;margin:0 -6px;padding:6px}.qchp{align-self:center;white-space:nowrap}
 .bdr span:not(.n),.bdr b{text-align:right}.bdr .n{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .alert.upd{margin-bottom:14px;background:color-mix(in srgb,var(--ac) 14%,var(--bg));border-color:color-mix(in srgb,var(--ac) 45%,transparent)}.alert.upd svg{color:var(--ac)}
 label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--fg);font-size:12.5px}label.chk input{accent-color:var(--ac);width:16px;height:16px}
@@ -988,10 +988,13 @@ function channelsCard(d){return (d.channels||[]).length?'<div class="card"><div 
 function channelRows(){const d=last,box=$('#ch');if(!box)return;const m=current().cur.m,base=plateGross(d,m),qty=(partsOf(d)||1)*R(d),c=d.currency;
  const rows=[{name:t('chDirect'),price:base,fee:0}].concat(d.channels.map(ch=>{const p=chPrice(base,d.general.vat,ch);return {name:ch.name||t('chN'),price:p,fee:p*ch.pct/100+ch.fixed};}));
  box.innerHTML='<div class="bdr head mut"><span></span><span>'+t('chFee')+'</span><span>'+t('chPiece')+'</span><span>'+t('q_total')+'</span></div>'
-  +rows.map(r=>'<div class="bdr"><span class="n">'+esc(r.name)+'</span><span class="num mut">'+(r.fee?money(r.fee,c):'—')+'</span><span class="num">'+money(r.price/qty,c)+'</span><b class="num">'+money(r.price,c)+'</b></div>').join('');}
-function chSelect(){const ch=(last&&last.channels)||[];if(!ch.length)return '';
- return '<span class="inp"><select class="qch" title="'+esc(t('qChannel'))+'"><option value="-1">'+esc(t('chDirect'))+'</option>'+ch.map((x,i)=>'<option value="'+i+'"'+(i===QCH?' selected':'')+'>'+esc(x.name||t('chN'))+'</option>').join('')+'</select></span>';}
-function bindChSelect(){document.querySelectorAll('.qch').forEach(s=>s.onchange=()=>{QCH=+s.value;document.querySelectorAll('.qch').forEach(o=>{o.value=s.value;});});}
+  +rows.map((r,i)=>'<div class="bdr'+(i===QCH+1?' sel':'')+'"><span class="n">'+esc(r.name)+'</span><span class="num mut">'+(r.fee?money(r.fee,c):'—')+'</span><span class="num">'+money(r.price/qty,c)+'</span><b class="num">'+money(r.price,c)+'</b></div>').join('');
+ chShow();}
+// ao lado da lista de canais: o total do orçamento nesse canal (o mesmo que se copia), da placa ou do trabalho
+function chShow(){document.querySelectorAll('.qchp').forEach(e=>{const q=e.dataset.j?jobQuote(+e.dataset.j,QCH):plateQuote(QCH);e.textContent=money(q.total,q.currency);});}
+function chSelect(j){const ch=(last&&last.channels)||[];if(!ch.length)return '';
+ return '<span class="inp"><select class="qch" title="'+esc(t('qChannel'))+'"><option value="-1">'+esc(t('chDirect'))+'</option>'+ch.map((x,i)=>'<option value="'+i+'"'+(i===QCH?' selected':'')+'>'+esc(x.name||t('chN'))+'</option>').join('')+'</select></span><b class="num qchp"'+(j!=null?' data-j="'+j+'"':'')+' title="'+esc(t('q_total'))+'"></b>';}
+function bindChSelect(){document.querySelectorAll('.qch').forEach(s=>s.onchange=()=>{QCH=+s.value;document.querySelectorAll('.qch').forEach(o=>{o.value=s.value;});channelRows();chShow();});chShow();}
 const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());};
 // orçamento pronto a copiar ou guardar; num canal de venda, os preços sobem na mesma proporção do total
 function finishQuote(q,chi){const ch=((last&&last.channels)||[])[chi],sum=q.lines.reduce((a,x)=>a+x.total,0);let total=q.total??sum;
@@ -1107,7 +1110,7 @@ function jobSection(j,rows,c,open){
  +(mrows.length>1?'<details class="card" data-jd="'+j+'"'+(open?' open':'')+'><summary>'+t('byModelT')+'<span class="tag">'+mrows.reduce((a,x)=>a+x.count,0)+'</span>'+ic('chev','chev')+'</summary><div class="dbody"><div class="bdr head mut"><span></span><span>'+t('mdlCost')+'</span><span>'+t('mdlPrice')+'</span><span>'+t('q_total')+'</span></div>'
  +mrows.map((x,i)=>'<div class="bdr"><span class="n">'+esc(modelName(x,i))+' <span class="mut">×'+x.count+' · '+esc(t('plateN',{n:x.plate+1}))+'</span></span><span class="num mut">'+money(x.unit,c)+'</span><span class="num">'+money(x.gross,c)+'</span><b class="num">'+money(x.total,c)+'</b></div>').join('')
  +'<p class="note">'+t('byModelP')+'</p></div></details>':'')
- +'<div class="card qcard"><div class="actions">'+chSelect()+'<button class="btn" data-jq="'+j+'">'+t('quoteBtn')+'</button><button class="btn ghost" data-js="'+j+'">'+t('qSave')+'</button><span class="mut qmsg" data-jqm="'+j+'"></span></div></div></div>';
+ +'<div class="card qcard"><div class="actions">'+chSelect(j)+'<button class="btn" data-jq="'+j+'">'+t('quoteBtn')+'</button><button class="btn ghost" data-js="'+j+'">'+t('qSave')+'</button><span class="mut qmsg" data-jqm="'+j+'"></span></div></div></div>';
 }
 function allPlatesView(){
  const ready=plist.filter(p=>p.ready),c=(ready[0]||{}).currency||'EUR',ids=jobIds(),top=Math.min(9,Math.max(1,...ids)+1);
