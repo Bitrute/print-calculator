@@ -3,7 +3,7 @@
 # name = "Print Calculator"
 # description = "FDM selling price of every sliced plate: material per colour, prime tower, electricity, printer wear, failures, labour, margin and tax. Preço de venda FDM de cada placa fatiada."
 # author = "Print & Cut"
-# version = "2.16.0"
+# version = "2.17.0"
 # ///
 """Print Calculator para o OrcaSlicer (FDM), independente de outros programas.
 
@@ -37,7 +37,7 @@ except ImportError:  # testes fora do OrcaSlicer
     orca = None
 
 # ---------------------------------------------------------------- leitura do G-code
-VERSION = "2.16.0"  # igual ao "version" do cabeçalho
+VERSION = "2.17.0"  # igual ao "version" do cabeçalho
 # Ficheiro público com o número da última versão publicada ({"version": "x.y.z"}); só se lê o número, nada é enviado.
 UPDATE_URL = "https://raw.githubusercontent.com/Bitrute/print-calculator/refs/heads/main/version.json"
 _UNITS = {"d": 86400, "h": 3600, "m": 60, "s": 1}
@@ -494,11 +494,13 @@ def channel_price(gross, vat, pct, fixed):
 
 
 MAX_PROFILES = 10
-PROFILE_KEYS = ("margin", "vat", "failure", "electricity", "rate", "setup", "finish", "pack")  # o que um perfil de custos muda
+PROFILE_KEYS = ("margin", "vat", "failure", "electricity", "rate", "setup", "finish", "pack", "shipping")  # o que um perfil de custos muda
 
 
-def clean_profiles(raw):
-    """Perfis de custos (por exemplo "Família" sem mão de obra): nome único e os valores de PROFILE_KEYS."""
+def clean_profiles(raw, general=None):
+    """Perfis de custos (por exemplo "Família" sem mão de obra): nome único e os valores de PROFILE_KEYS.
+    Um valor que o perfil ainda não tem (perfil de uma versão anterior) vem das definições gerais, para o preço não mudar sozinho."""
+    base = {**DEFAULT_GENERAL, **(general or {})}
     out, names = [], set()
     for p in (raw if isinstance(raw, list) else [])[:MAX_PROFILES]:
         if not isinstance(p, dict):
@@ -507,7 +509,7 @@ def clean_profiles(raw):
         while name.lower() in names:
             name = _text(name, 27) + f" {len(out) + 1}"
         names.add(name.lower())
-        out.append({"name": name, **{k: _num(p.get(k), k, DEFAULT_GENERAL[k]) for k in PROFILE_KEYS}})
+        out.append({"name": name, **{k: _num(p.get(k), k, base[k]) for k in PROFILE_KEYS}})
     return out
 
 
@@ -577,7 +579,7 @@ def load_settings(path=None, config=None):
     return {"general": general, "printers": {**_clean_printers(data.get("printers")), **_clean_printers(config.get("printers"))},
             "filaments": {**_clean_filaments(data.get("filaments")), **_clean_filaments(config.get("filaments"))},
             "memory": clean_memory(config.get("memory")), "channels": clean_channels(config.get("channels")),
-            "quotes": clean_quotes(config.get("quotes")), "profiles": clean_profiles(config.get("profiles")),
+            "quotes": clean_quotes(config.get("quotes")), "profiles": clean_profiles(config.get("profiles"), general),
             "extras_lib": clean_extras_lib(config.get("extras_lib"))}
 
 
@@ -1159,7 +1161,7 @@ function runsRow(d){return '<div class="custom" style="margin-top:12px"><div cla
 function profRow(d){const P=d.profiles||[];if(!P.length)return '';
  return '<div class="custom" style="margin-top:12px"><div class="crow"><label for="cp">'+t('profL')+'</label><span class="inp" style="width:58%;flex:none"><select id="cp"><option value="">'+esc(t('profStd'))+'</option>'
  +P.map(p=>'<option value="'+esc(p.name)+'"'+(p.name===d.costProfile?' selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select></span></div><p class="note" style="margin-top:4px">'+t('profP')+'</p></div>';}
-const PFK=['margin','vat','failure','electricity','rate','setup','finish','pack'];
+const PFK=['margin','vat','failure','electricity','rate','setup','finish','pack','shipping'];
 function pfRows(list){return list.map((p,i)=>'<div class="pf"><div class="pfh"><span class="inp"><input data-pf="name" value="'+esc(p.name)+'" placeholder="'+esc(t('pfName'))+'" maxlength="30"></span><button class="btn ghost x" data-pfdel="'+i+'" title="'+esc(t('pfDel'))+'">×</button></div>'
  +'<div class="form">'+PFK.map(k=>'<label>'+t('cfg_'+k)+'<span class="inp"><input class="num" data-pf="'+k+'" type="number" min="0" step="any" value="'+esc(p[k]??0)+'"></span></label>').join('')+'</div></div>').join('');}
 function readPf(){return [...document.querySelectorAll('#pfs .pf')].map(r=>{const o={name:r.querySelector('[data-pf=name]').value};PFK.forEach(k=>{o[k]=Number(r.querySelector('[data-pf='+k+']').value)||0;});return o;});}
@@ -1931,7 +1933,7 @@ def apply_save(msg, settings):
     if isinstance(msg.get("channels"), list):
         s["channels"] = clean_channels(msg["channels"])
     if isinstance(msg.get("profiles"), list):
-        s["profiles"] = clean_profiles(msg["profiles"])
+        s["profiles"] = clean_profiles(msg["profiles"], s["general"])
     s["filaments"].update(_clean_filaments(msg.get("filaments")))
     return s
 
